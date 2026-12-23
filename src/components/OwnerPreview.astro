@@ -20,6 +20,7 @@ const message = encodeURIComponent([
   "Changes I’d like before launch: ",
 ].join("\r\n"));
 const inquiry = `mailto:${email}?subject=${subject}&body=${message}`;
+const consultation = `https://cal.com/augie-luebbers/website-consultation?business=${encodeURIComponent(restaurant)}`;
 const checkout: string | undefined = import.meta.env.PUBLIC_RESTAURANT_CHECKOUT_URL;
 if (checkout && !checkout.startsWith("https://buy.stripe.com/")) {
   throw new Error("Set PUBLIC_RESTAURANT_CHECKOUT_URL to a Stripe payment link or leave it empty for email setup.");
@@ -85,7 +86,9 @@ const tour = "/preview/tour.mp4";
           {checkout ? "Get this website for $79/month" : "Request setup for $79/month"}
         </a>
         <p class="note">{checkout ? "Monthly subscription" : "Opens your email app"} · No setup fee</p>
-        <p class="contact">Questions? <a href={inquiry}>Email Augie at {email}</a></p>
+        <p class="contact">
+          Questions? <a href={inquiry}>Email Augie</a> or <a href={consultation}>book a 15-minute call</a>
+        </p>
       </div>
     </div>
   </dialog>
@@ -247,7 +250,15 @@ const tour = "/preview/tour.mp4";
     padding: 10px;
   }
   .copy .note, .copy .contact { text-align: center; font-size: 13px; margin: 10px 0 0; }
-  .contact a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .copy .contact { font-size: 14px; text-wrap: balance; }
+  .contact a {
+    display: inline-block;
+    padding-block: 6px;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   @media (hover: hover) {
     .tour:hover { color: var(--accent-owner); }
     .offer:hover { filter: brightness(1.07); }
@@ -280,7 +291,8 @@ const tour = "/preview/tour.mp4";
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    .tour-panel:has(video:not([hidden])) + .copy .note { order: -1; margin: 0 0 22px; }
+    .tour-panel:has(video:not([hidden])) + .copy .note { order: -1; margin: 0; }
+    .tour-panel:has(video:not([hidden])) + .copy .contact { order: -1; margin: 10px 0 22px; }
   }
   @media (max-width: 760px) and (orientation: portrait) {
     /* Fit the portrait frame and both actions before the scrollable details. */
