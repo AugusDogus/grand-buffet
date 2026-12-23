@@ -1,0 +1,313 @@
+---
+interface Props {
+  restaurant: string;
+  highlight: string;
+  ink: string;
+  accent: string;
+  radius: string;
+}
+
+const { restaurant, highlight, ink, accent, radius } = Astro.props;
+const email = "hi@augie.gg";
+const subject = encodeURIComponent(`Website setup for ${restaurant}`);
+const message = encodeURIComponent([
+  "Hi Augie,",
+  "",
+  `I’m interested in the $79/month website for ${restaurant}. Please send me the next steps by email.`,
+  "",
+  "My name and role: ",
+  "Current website (if any): ",
+  "Changes I’d like before launch: ",
+].join("\r\n"));
+const inquiry = `mailto:${email}?subject=${subject}&body=${message}`;
+const checkout: string | undefined = import.meta.env.PUBLIC_RESTAURANT_CHECKOUT_URL;
+if (checkout && !checkout.startsWith("https://buy.stripe.com/")) {
+  throw new Error("Set PUBLIC_RESTAURANT_CHECKOUT_URL to a Stripe payment link or leave it empty for email setup.");
+}
+const tour = "/preview/tour.mp4";
+---
+
+<aside class="owner" aria-label="Website preview for restaurant owners" style={`--ink-owner:${ink};--accent-owner:${accent};--radius-owner:${radius}`}>
+  <div class="strip">
+    <span class="label">Unofficial preview <span>for {restaurant}</span></span>
+    <a class="tour" href={tour} data-tour aria-label={`Watch the website tour for ${restaurant}`}>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M4 2.9a1 1 0 0 1 1.5-.87l8.2 5.1a1 1 0 0 1 0 1.74l-8.2 5.1A1 1 0 0 1 4 13.1z"></path>
+      </svg>
+      <span>Watch</span> Tour
+    </a>
+    <a class="offer" data-offer href={checkout || inquiry} aria-label="Get this website for $79/month">
+      <span>Get this website for</span><span class="short">Get site</span> $79/mo
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M2 8h12m-5-5 5 5-5 5"></path>
+      </svg>
+    </a>
+  </div>
+
+  <dialog aria-labelledby="owner-title" id="owner-preview">
+    <form class="close" method="dialog">
+      <button type="submit" aria-label="Close preview details">
+        <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="m4 4 10 10M14 4 4 14"></path>
+        </svg>
+      </button>
+    </form>
+    <div class="details">
+      <div class="tour-panel">
+        <div class="player">
+          <video hidden controls playsinline preload="none" aria-label={`Website tour for ${restaurant}`}>
+            <source media="(max-width: 760px) and (orientation: portrait)" src="/preview/tour-phone.mp4" type="video/mp4" />
+            <source src={tour} type="video/mp4" />
+            <track kind="captions" label="English" srclang="en" src="/preview/tour.vtt" />
+          </video>
+          <button hidden data-play type="button" aria-label="Play website tour with sound">
+            <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="39" fill="white" />
+              <path fill="currentColor" d="M32 24a2 2 0 0 0-3 1.7v28.6a2 2 0 0 0 3 1.7l25-14.3a2 2 0 0 0 0-3.4z" />
+            </svg>
+          </button>
+        </div>
+        <form method="dialog">
+          <button class="explore" type="submit">
+            Explore your website
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M2 10h15m-6-6 6 6-6 6"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+      <div class="copy">
+        <p class="eyebrow">Website proposal</p>
+        <h2 id="owner-title">{restaurant}</h2>
+        <p>{highlight}</p>
+        <p>Hosting and menu updates are included. Just email me a photo when prices change. We’ll confirm the details and connect your domain by email.</p>
+        <a class="offer" href={checkout || inquiry} data-action={checkout ? "checkout" : "email"}>
+          {checkout ? "Get this website for $79/month" : "Request setup for $79/month"}
+        </a>
+        <p class="note">{checkout ? "Monthly subscription" : "Opens your email app"} · No setup fee</p>
+        <p class="contact">Questions? <a href={inquiry}>Email Augie at {email}</a></p>
+      </div>
+    </div>
+  </dialog>
+</aside>
+
+<script is:inline data-preview src="/preview/owner.js" defer></script>
+
+<style>
+  :global(html:has(.owner)) {
+    scroll-padding-top: 52px;
+  }
+  :global(html:has(#owner-preview[open])) {
+    overflow: hidden;
+  }
+  .owner {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    color: white;
+    background: var(--ink-owner);
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .strip, .tour, .offer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .strip {
+    margin-inline: auto;
+    min-height: 52px;
+    padding: 4px clamp(12px, 5vw, 72px);
+    max-width: 1480px;
+    gap: 22px;
+  }
+  .label {
+    margin-right: auto;
+    font-weight: 600;
+  }
+  .label span { font-weight: 400; }
+  .tour, .offer {
+    font-weight: 700;
+    text-decoration: none;
+    color: inherit;
+    transition: color 150ms, filter 150ms;
+  }
+  .tour { min-height: 44px; gap: 4px; }
+  .tour svg { color: var(--accent-owner); }
+  .offer {
+    color: var(--ink-owner);
+    background: var(--accent-owner);
+    border-radius: var(--radius-owner);
+    gap: 4px;
+    padding: 0 15px;
+    min-height: 36px;
+  }
+  .short { display: none; }
+  .offer svg { margin-left: 5px; }
+  .owner :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .strip .offer:focus-visible { outline-color: white; }
+  dialog {
+    --tour-width: min(100vw - 444px, (92dvh - 60px) * 16 / 9, 960px);
+    margin: auto;
+    padding: 0;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    max-height: 92dvh;
+    border: 0;
+    border-radius: 16px;
+    color: var(--ink-owner);
+    background: white;
+    box-shadow: 0 24px 96px #0004;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop { background: rgb(10 12 14 / 70%); }
+  button { cursor: pointer; color: inherit; font: inherit; border: 0; padding: 0; }
+  .close { position: sticky; top: 0; height: 0; z-index: 1; }
+  .close button {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: white;
+    border: 1px solid #0002;
+  }
+  .details { display: flex; align-items: center; }
+  .tour-panel:has(video[hidden]) { display: none; }
+  .player { position: relative; }
+  video:not([hidden]) {
+    display: block;
+    width: var(--tour-width);
+    height: auto;
+    background: var(--ink-owner);
+    aspect-ratio: 16 / 9;
+  }
+  [data-play]:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 18%);
+  }
+  [data-play] svg { filter: drop-shadow(0 3px 12px #0005); }
+  @media (min-width: 761px), (orientation: landscape) {
+    [data-play] { padding-right: 12%; }
+  }
+  .owner [data-play]:focus-visible { outline: none; box-shadow: none; }
+  [data-play]:focus-visible svg {
+    border-radius: 50%;
+    outline: 3px solid var(--ink-owner);
+    box-shadow: 0 0 0 5px white;
+  }
+  .explore {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 60px;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    color: white;
+    background: var(--ink-owner);
+  }
+  .owner .explore:focus-visible { outline-offset: -5px; }
+  .copy {
+    width: min(420px, 100vw - 24px);
+    padding: 40px 32px 32px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .copy p { margin: 0 0 14px; }
+  .copy .eyebrow {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    font-weight: 700;
+  }
+  h2 {
+    margin: 0 0 16px;
+    font-size: 32px;
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    font-weight: 700;
+    color: inherit;
+  }
+  .copy .offer {
+    margin-top: 22px;
+    min-height: 48px;
+    text-align: center;
+    color: var(--accent-owner);
+    background: var(--ink-owner);
+    padding: 10px;
+  }
+  .copy .note, .copy .contact { text-align: center; font-size: 13px; margin: 10px 0 0; }
+  .contact a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  @media (hover: hover) {
+    .tour:hover { color: var(--accent-owner); }
+    .offer:hover { filter: brightness(1.07); }
+    .close button:hover { background: #f4f4f4; }
+    [data-play]:hover { background: rgb(0 0 0 / 10%); }
+    .explore:hover { filter: brightness(1.2); }
+  }
+  @media (max-width: 760px) {
+    .strip { gap: 14px; padding-inline: 14px; font-size: 13px; }
+    .label span, .tour span { display: none; }
+  }
+  @media (max-width: 1024px) {
+    .details { flex-direction: column; }
+    dialog { --tour-width: min(100vw - 24px, (92dvh - 60px) * 16 / 9, 780px); }
+    .copy { padding: 32px 22px 24px; font-size: 15px; }
+    .tour-panel:has(video:not([hidden])) + .copy {
+      width: var(--tour-width);
+      max-width: 600px;
+      padding: 0 16px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+    .tour-panel:has(video:not([hidden])) + .copy .offer {
+      order: -2;
+      min-height: 56px;
+      margin: 0;
+      padding: 0;
+      background: white;
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .tour-panel:has(video:not([hidden])) + .copy .note { order: -1; margin: 0 0 22px; }
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    /* Fit the portrait frame and both actions before the scrollable details. */
+    dialog:has(video:not([hidden])) {
+      --actions: 116px;
+      --tour-width: min(100vw - 24px, (92dvh - var(--actions)) * 9 / 16);
+      max-height: calc(var(--tour-width) * 16 / 9 + var(--actions));
+    }
+    video:not([hidden]) { aspect-ratio: 9 / 16; }
+  }
+  @media (max-width: 360px), (max-height: 599px) {
+    .explore { font-size: 15px; gap: 6px; }
+    [data-play] svg { width: 64px; height: 64px; }
+  }
+  @media (max-width: 480px) {
+    .strip .offer span:first-child { display: none; }
+    .strip .offer .short { display: inline; }
+    .strip .offer svg { display: none; }
+    .strip .offer { padding: 0 10px; }
+  }
+  @media (max-width: 360px) {
+    .strip { gap: 8px; padding-inline: 9px; font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .offer:active, .close button:active, [data-play]:active svg { transform: scale(.97); }
+  }
+  @media print {
+    .owner { display: none; }
+  }
+</style>

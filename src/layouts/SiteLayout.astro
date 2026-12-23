@@ -1,4 +1,5 @@
 ---
+import OwnerPreview from "@/components/OwnerPreview.astro";
 import { directionsUrl, phoneHref, socialLinks } from "@/data/site";
 import geistLatinUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import barlowCondensed800LatinUrl from "@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2?url";
@@ -24,24 +25,24 @@ const structuredData = {
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://www.grandbuffetpace.com/#website",
+      "@id": new URL("/#website", Astro.site).href,
       name: "Grand Buffet",
-      url: "https://www.grandbuffetpace.com/",
+      url: new URL("/", Astro.site).href,
       inLanguage: "en-US",
     },
     {
       "@type": "Restaurant",
-      "@id": "https://www.grandbuffetpace.com/#restaurant",
+      "@id": new URL("/#restaurant", Astro.site).href,
       name: "Grand Buffet",
       alternateName: "Pace Grand Buffet",
-      url: "https://www.grandbuffetpace.com/",
-      image: "https://www.grandbuffetpace.com/og-grand-buffet.jpg",
+      url: new URL("/", Astro.site).href,
+      image: new URL("/og-grand-buffet.jpg", Astro.site).href,
       description: restaurantDescription,
       telephone: "+1-850-994-3333",
       priceRange: "$$",
       servesCuisine: ["Chinese", "Sushi", "Hibachi"],
       sameAs: socialLinks.map(({ href }) => href),
-      hasMenu: "https://www.grandbuffetpace.com/menu/",
+      hasMenu: new URL("/menu/", Astro.site).href,
       address: {
         "@type": "PostalAddress",
         streetAddress: "4210 Highway 90",
@@ -68,6 +69,7 @@ const structuredData = {
     },
   ],
 } as const;
+const isPreview = Astro.site?.hostname.endsWith(".vercel.app") || Astro.site?.hostname === "localhost";
 ---
 
 <!doctype html>
@@ -76,7 +78,7 @@ const structuredData = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#a7292f" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content={isPreview ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonical} />
@@ -89,22 +91,31 @@ const structuredData = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content="https://www.grandbuffetpace.com/og-grand-buffet.jpg" />
+    <meta property="og:image" content={new URL("/og-grand-buffet.jpg", Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Chinese dishes served at Grand Buffet" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content="https://www.grandbuffetpace.com/og-grand-buffet.jpg" />
+    <meta name="twitter:image" content={new URL("/og-grand-buffet.jpg", Astro.site)} />
     <slot name="head" />
     <title>{title}</title>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body id="top" class="min-h-screen bg-sand text-charcoal antialiased selection:bg-yellow/45">
     <a href="#main" class="skip-link">Skip to content</a>
+    {isPreview && (
+      <OwnerPreview
+        restaurant="Grand Buffet"
+        highlight="I used the paper menu from my delivery so guests can check prices and call to order without zooming in on a photo."
+        ink="#24211e"
+        accent="#f2c94c"
+        radius="6px"
+      />
+    )}
 
-    <div class="bg-red px-4 py-2.5 text-center text-xs font-semibold tracking-wide text-white sm:text-sm">
+    <div role="region" aria-label="Daily hours" class="bg-red px-4 py-2.5 text-center text-xs font-semibold tracking-wide text-white sm:text-sm">
       Open every day at 11 AM · Dine in and takeout
     </div>
 

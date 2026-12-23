@@ -8,7 +8,7 @@ import { FontaineTransform } from 'fontaine';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://www.grandbuffetpace.com',
+  site: process.env.SITE_URL ?? 'https://grandbuffet.vercel.app',
   build: {
     inlineStylesheets: 'always'
   },
